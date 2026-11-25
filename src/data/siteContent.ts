@@ -393,7 +393,7 @@ export const PHOTOS = {
     src: "/images/nov26/greendrive-malaysia-install-2.webp",
     alt: "Technician connecting a GreenDrive unit during installation, Malaysia",
   },
-  greenxUnit: { src: "/images/nov26/greenx-unit.webp", alt: "GreenX unit for diesel generator sets" },
+  greenxUnit: { src: "/images/nov26/greenx-unit-cutout.webp", alt: "GreenX unit for diesel generator sets" },
   greenxWithDg: {
     src: "/images/nov26/greenx-with-dg-set.webp",
     alt: "GreenX unit connected to the air intake of a diesel generator set",
@@ -409,6 +409,10 @@ export const PHOTOS = {
   greenxGasMixer: {
     src: "/images/nov26/greenx-air-intake-gas-mixer.webp",
     alt: "Gas mixer fitted on a diesel generator air intake",
+  },
+  greenedgeGe12: {
+    src: "/images/nov26/greenedge-ge12-unit.webp",
+    alt: "GreenEdge GE12 unit with control panel and power cabinet",
   },
   greenedgeSystem: { src: "/images/nov26/greenedge-system.webp", alt: "GreenEdge industrial system" },
   greenedgeFurnace: {

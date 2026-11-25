@@ -372,6 +372,13 @@ const GreenEdgePage = () => {
             </p>
           </div>
 
+          <img
+            src={PHOTOS.greenedgeGe12.src}
+            alt={PHOTOS.greenedgeGe12.alt}
+            loading="lazy"
+            className="w-full max-w-2xl mx-auto mb-14"
+          />
+
           <div className="grid md:grid-cols-3 gap-8">
             {ge12Facts.map(({ icon: Icon, title, body }) => (
               <div

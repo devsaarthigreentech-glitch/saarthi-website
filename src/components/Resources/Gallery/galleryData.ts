@@ -33,6 +33,11 @@ export const photoGroups: GalleryPhotoGroup[] = [
     subtitle: "Burners and furnaces",
     photos: [
       {
+        ...PHOTOS.greenedgeGe12,
+        caption: "GreenEdge GE12 unit",
+        fit: "contain",
+      },
+      {
         ...PHOTOS.greenedgeSystem,
         caption: "GreenEdge system for industrial burners and furnaces",
         fit: "contain",
@@ -90,6 +95,24 @@ export const photoGroups: GalleryPhotoGroup[] = [
 
 // ─── Events ─────────────────────────────────────────────────────────────────
 const galleryData: GalleryEvent[] = [
+  {
+    id: "event-8",
+    date: "17–18 November 2026",
+    title: "SGT HydroEdge at IGHA–Hyvolution India 2026",
+    excerpt:
+      "SGT HydroEdge took part in IGHA–Hyvolution India 2026 at India Expo Mart, Greater Noida, through the Energy Leap Startup Pavilion by Xynteo. Founder & MD Alok Kumar presented in the Startup Pitch Session on 17 November, making the case for hydrogen that is generated on demand and used the instant it is made — with no storage, no fuel change and no engine modification — to make the engines, generators and industrial assets the world already runs cleaner. Our thanks to Energy Leap by Xynteo, and to everyone who stopped by, listened and challenged our ideas.",
+    cover: "/images/gallery/event-8/alok-kumar-presenting-greenedge.jpg",
+    images: [
+      "/images/gallery/event-8/alok-kumar-presenting-greenedge.jpg",
+      "/images/gallery/event-8/we-use-it-the-instant-its-made.jpg",
+      "/images/gallery/event-8/startup-pitch-session.jpg",
+      "/images/gallery/event-8/the-whole-system.jpg",
+      "/images/gallery/event-8/pitch-session-hall.jpg",
+      "/images/gallery/event-8/alok-kumar-at-podium.jpg",
+      "/images/gallery/event-8/startup-pitch-group.jpg",
+      "/images/gallery/event-8/energy-leap-startups-on-stage.jpg",
+    ],
+  },
   {
     id: "event-7",
     date: "22 July 2026",
