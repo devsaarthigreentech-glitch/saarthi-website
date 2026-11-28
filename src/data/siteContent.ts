@@ -291,8 +291,12 @@ export const CREDENTIALS = [
     title: "Selected for the CII Ascent Grant 2026",
     detail: "GreenX and GreenEdge field-validated at customer sites",
   },
-  { title: "Winner — RAK Innovation Challenge", detail: "" },
+  {
+    title: "Winner — RAK Energy Innovation Competition 2026",
+    detail: "AED 100,000 award at RAK Energy Summit, UAE — chosen from 155 entries across 23 countries",
+  },
   { title: "Winner — LEAP Energy Award", detail: "" },
+  { title: "Green Impact Award — Surakshit Awards 2025", detail: "" },
   {
     title: "Peer-reviewed research",
     detail: "Two papers published with ARAI in ARAI's journal",
