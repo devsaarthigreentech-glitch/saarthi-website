@@ -292,7 +292,7 @@ export const CREDENTIALS = [
     detail: "GreenX and GreenEdge field-validated at customer sites",
   },
   {
-    title: "Winner — RAK Energy Innovation Competition 2026",
+    title: "Winner — Decarbonisation Challenge, RAK Energy Innovation Competition 2026",
     detail: "AED 100,000 award at RAK Energy Summit, UAE — chosen from 155 entries across 23 countries",
   },
   { title: "Winner — LEAP Energy Award", detail: "" },

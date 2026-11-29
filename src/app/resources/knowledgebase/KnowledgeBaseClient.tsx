@@ -1253,7 +1253,7 @@ const PAGE_HTML = `<!-- HERO -->
               <li>Patented technology — Patent No. ${TECHNOLOGY.patentNo}</li>
               <li>ISO 9001:2015 certified</li>
               <li>Selected for the CII Ascent Grant 2026</li>
-              <li>Winner — RAK Energy Innovation Competition 2026 (AED 100,000, RAK Energy Summit, UAE — 155 entries from 23 countries)</li>
+              <li>Winner — Decarbonisation Challenge, RAK Energy Innovation Competition 2026 (AED 100,000, RAK Energy Summit, UAE — 155 entries from 23 countries)</li>
               <li>Winner — LEAP Energy Award</li>
               <li>Green Impact Award — Surakshit Awards 2025</li>
               <li>Peer-reviewed research — two papers published with ARAI in ARAI's journal</li>

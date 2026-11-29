@@ -54,9 +54,10 @@ const downloadCategories = [
   {
     id: "certificates",
     name: "Certifications",
-    description: "Quality, safety and compliance certificates",
+    description: "Quality, safety and compliance certificates, and award certificates",
     icon: <Award className="w-5 h-5" />,
     files: [
+      { name: "RAK Energy Innovation Competition 2026 — Decarbonisation Challenge winner", path: "/downloads/certifications/RAK-Energy-Innovation-Competition-2026-Certificate.jpg", size: "278 KB", tag: "Award", tagIcon: <Award className="w-3 h-3" /> },
       { name: "ISO 9001:2015 certificate", path: "/downloads/certifications/ISO_Certificate.jpg", size: "79 KB", tag: "Quality", tagIcon: <BadgeCheck className="w-3 h-3" /> },
       { name: "RoHS Certificate", path: "/downloads/certifications/ROHS-SGT-1.jpg", size: "112 KB", tag: "Compliance", tagIcon: <BadgeCheck className="w-3 h-3" /> },
       { name: "CE Certificate", path: "/downloads/certifications/CE.pdf", size: "515 KB", tag: "Compliance", tagIcon: <BadgeCheck className="w-3 h-3" /> },

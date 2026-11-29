@@ -100,10 +100,11 @@ const galleryData: GalleryEvent[] = [
     date: "25–27 November 2026",
     title: "Winner — RAK Energy Innovation Competition 2026",
     excerpt:
-      "SGT HydroEdge won the RAK Energy Innovation Competition (2nd SME Edition), with an award of AED 100,000, presented on 25 November at RAK Energy Summit 2026 at the RAK Expo Center, Ras Al Khaimah, UAE. Chosen from 155 entries across 23 countries, our patented technology makes hydrogen-rich gas from water, on demand and with no hydrogen storage, so the engines, generator sets and burners already running use fuel better and emit less — with GreenVision measuring and reporting the result. Our thanks to Ras Al Khaimah Municipality, the evaluation board and everyone behind the summit, hosted in partnership with Etihad Water & Electricity.",
+      "SGT HydroEdge won the Decarbonisation Challenge of the RAK Energy Innovation Competition (2nd SME Edition), organised by the Sustainable Energy Sector of Ras Al Khaimah Municipality, with an award of AED 100,000, presented on 25 November at RAK Energy Summit 2026 at the RAK Expo Center, Ras Al Khaimah, UAE. Chosen from 155 entries across 23 countries, our patented technology makes hydrogen-rich gas from water, on demand and with no hydrogen storage, so the engines, generator sets and burners already running use fuel better and emit less — with GreenVision measuring and reporting the result. Our thanks to Ras Al Khaimah Municipality, the evaluation board and everyone behind the summit, hosted in partnership with Etihad Water & Electricity.",
     cover: "/images/gallery/event-9/rak-energy-innovation-competition-winner.jpg",
     images: [
       "/images/gallery/event-9/rak-energy-innovation-competition-winner.jpg",
+      "/images/gallery/event-9/rak-certificate-of-achievement.jpg",
       "/images/gallery/event-9/aed-100000-award-cheque.jpg",
       "/images/gallery/event-9/sgt-hydroedge-booth.jpg",
       "/images/gallery/event-9/sgt-hydroedge-stand.jpg",
