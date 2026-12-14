@@ -8,6 +8,9 @@ import {
   ASSET_META,
   ASSET_SVGS,
   FUEL_UNITS,
+  GREENDRIVE_CONSUMABLES,
+  GREENDRIVE_PRESETS,
+  GREENDRIVE_SHEET,
   PRODUCT_NAME,
   type ProductLine,
 } from "./calculatorData";
@@ -15,6 +18,7 @@ import {
   CURRENCIES,
   CostBars,
   Field,
+  NetBreakdown,
   ResultCards,
   ResultFooter,
   SliderField,
@@ -36,11 +40,11 @@ const PRODUCTS: {
     icon: Truck,
     label: "GreenDrive",
     sub: "Diesel vehicles",
-    figure: CLAIMS.greendrive.fuelSaving,
+    figure: `${GREENDRIVE_SHEET.savingPct}%`,
     assets: [
-      { value: "Truck", label: "Truck / commercial vehicle" },
-      { value: "Earthmover", label: "Earthmover / mining" },
-      { value: "Construction", label: "Construction equipment" },
+      { value: "Truck", label: "Trailer" },
+      { value: "Earthmover", label: "Loadall" },
+      { value: "Truck12MT", label: "12 MT truck" },
     ],
   },
   {
@@ -79,12 +83,17 @@ export default function CalculatorClient() {
   const [product, setProduct] = useState<ProductLine>("greendrive");
   const [asset, setAsset] = useState("Truck");
   const [currency, setCurrency] = useState("INR");
-  const [price, setPrice] = useState("");
+  const [price, setPrice] = useState(String(GREENDRIVE_SHEET.dieselPriceInr));
 
   // GreenDrive
-  const [vehicles, setVehicles] = useState(10);
-  const [litresPerDay, setLitresPerDay] = useState(80);
-  const [vehicleDays, setVehicleDays] = useState(300);
+  const [vehicles, setVehicles] = useState(1);
+  const [kmPerMonth, setKmPerMonth] = useState(2500);
+  const [mileage, setMileage] = useState(2.5);
+  const [hoursPerMonth, setHoursPerMonth] = useState(450);
+  const [gdLitresPerHour, setGdLitresPerHour] = useState(5);
+  const [waterPrice, setWaterPrice] = useState(String(GREENDRIVE_CONSUMABLES.waterPriceInr));
+  const [filterCost, setFilterCost] = useState(String(GREENDRIVE_CONSUMABLES.filterCostInr));
+  const [systemPrice, setSystemPrice] = useState(String(GREENDRIVE_PRESETS.Truck.devicePriceInr));
   // GreenX
   const [dgSets, setDgSets] = useState(2);
   const [litresPerHour, setLitresPerHour] = useState(40);
@@ -100,11 +109,24 @@ export default function CalculatorClient() {
 
   const pickProduct = (key: ProductLine) => {
     setProduct(key);
+    // The sheet's diesel price applies to diesel in INR only.
+    setPrice(key !== "greenedge" && currency === "INR" ? String(GREENDRIVE_SHEET.dieselPriceInr) : "");
     pickAsset(PRODUCTS.find((p) => p.key === key)!.assets[0].value, key);
   };
 
   const pickAsset = (value: string, forProduct: ProductLine = product) => {
     setAsset(value);
+    const preset = GREENDRIVE_PRESETS[value];
+    if (forProduct === "greendrive" && preset) {
+      if (preset.mode === "km") {
+        setKmPerMonth(preset.kmPerMonth);
+        setMileage(preset.mileage);
+      } else {
+        setHoursPerMonth(preset.hoursPerMonth);
+        setGdLitresPerHour(preset.litresPerHour);
+      }
+      setSystemPrice(currency === "INR" ? String(preset.devicePriceInr) : "");
+    }
     if (forProduct === "greenedge" && !ASSET_FUELS[value].includes(fuel)) {
       const first = ASSET_FUELS[value][0];
       setFuel(first);
@@ -112,15 +134,48 @@ export default function CalculatorClient() {
     }
   };
 
+  // The sheet's prices are in INR; any other currency starts blank.
+  const pickCurrency = (value: string) => {
+    setCurrency(value);
+    const inr = value === "INR";
+    const preset = GREENDRIVE_PRESETS[asset];
+    setPrice(inr && product !== "greenedge" ? String(GREENDRIVE_SHEET.dieselPriceInr) : "");
+    setWaterPrice(inr ? String(GREENDRIVE_CONSUMABLES.waterPriceInr) : "");
+    setFilterCost(inr ? String(GREENDRIVE_CONSUMABLES.filterCostInr) : "");
+    setSystemPrice(inr && preset ? String(preset.devicePriceInr) : "");
+  };
+
+  const mode = GREENDRIVE_PRESETS[asset]?.mode ?? "km";
+  // Per vehicle, per month — as in the sheet.
+  const dieselPerMonth = mode === "km" ? (mileage > 0 ? kmPerMonth / mileage : 0) : hoursPerMonth * gdLitresPerHour;
+  const engineHoursPerMonth = mode === "km" ? kmPerMonth / GREENDRIVE_SHEET.speedKmph : hoursPerMonth;
+
+  const consumablesEntered = waterPrice !== "" && filterCost !== "";
+
   const est = useMemo(() => {
     const p = Number(price);
     if (!price || !(p > 0)) return null;
     if (product === "greendrive")
-      return estimate({ asset, fuel: "Diesel", unit: "Litres", annualQty: vehicles * litresPerDay * vehicleDays, price: p });
+      return estimate({
+        asset,
+        fuel: "Diesel",
+        unit: "Litres",
+        annualQty: vehicles * dieselPerMonth * 12,
+        price: p,
+        consumables: consumablesEntered
+          ? {
+              units: vehicles,
+              engineHours: engineHoursPerMonth * 12,
+              waterPrice: Math.max(0, Number(waterPrice)),
+              filterCost: Math.max(0, Number(filterCost)),
+              systemPrice: Math.max(0, Number(systemPrice)),
+            }
+          : undefined,
+      });
     if (product === "greenx")
       return estimate({ asset, fuel: "Diesel", unit: "Litres", annualQty: dgSets * litresPerHour * hoursPerDay * dgDays, price: p });
     return estimate({ asset, fuel, unit, annualQty: perDay * plantDays, price: p });
-  }, [product, asset, price, vehicles, litresPerDay, vehicleDays, dgSets, litresPerHour, hoursPerDay, dgDays, fuel, unit, perDay, plantDays]);
+  }, [product, asset, price, vehicles, dieselPerMonth, engineHoursPerMonth, consumablesEntered, waterPrice, filterCost, systemPrice, dgSets, litresPerHour, hoursPerDay, dgDays, fuel, unit, perDay, plantDays]);
 
   const priceUnit = product === "greenedge" ? unit : "litre";
   const resultUnit = product === "greenedge" ? unit : "litres";
@@ -217,8 +272,22 @@ export default function CalculatorClient() {
             {product === "greendrive" && (
               <>
                 <SliderField label="Vehicles" unit="vehicles" value={vehicles} min={1} max={500} onChange={setVehicles} />
-                <SliderField label="Diesel per vehicle" unit="litres / day" value={litresPerDay} min={5} max={500} step={5} onChange={setLitresPerDay} />
-                <SliderField label="Running days" unit="days / year" value={vehicleDays} min={30} max={365} step={5} onChange={setVehicleDays} />
+                {mode === "km" ? (
+                  <>
+                    <SliderField label="KM running per month" unit="km / month" value={kmPerMonth} min={500} max={20000} step={100} onChange={setKmPerMonth} />
+                    <SliderField label="Mileage" unit="km / litre" value={mileage} min={1} max={15} step={0.5} onChange={setMileage} />
+                  </>
+                ) : (
+                  <>
+                    <SliderField label="Engine running hours" unit="hours / month" value={hoursPerMonth} min={10} max={720} step={10} onChange={setHoursPerMonth} />
+                    <SliderField label="Diesel per hour" unit="litres / hour" value={gdLitresPerHour} min={1} max={50} step={0.5} onChange={setGdLitresPerHour} />
+                  </>
+                )}
+                <p className="text-xs text-gray-500">
+                  Diesel consumption: {Math.round(dieselPerMonth).toLocaleString("en-US")} litres a month per vehicle ·
+                  engine running: {Math.round(engineHoursPerMonth).toLocaleString("en-US")} hours a month
+                  {mode === "km" ? ` (at ${GREENDRIVE_SHEET.speedKmph} km/h)` : ""}.
+                </p>
               </>
             )}
 
@@ -263,7 +332,7 @@ export default function CalculatorClient() {
 
             <div className="grid gap-4 border-t border-gray-100 pt-5 sm:grid-cols-2">
               <Field label="Currency">
-                <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={fieldClass}>
+                <select value={currency} onChange={(e) => pickCurrency(e.target.value)} className={fieldClass}>
                   {CURRENCIES.map((c) => (
                     <option key={c}>{c}</option>
                   ))}
@@ -281,6 +350,57 @@ export default function CalculatorClient() {
                 />
               </Field>
             </div>
+
+            {product === "greendrive" && (
+              <div className="border-t border-gray-100 pt-5">
+                <h3 className="text-sm font-bold text-gray-900">Consumables and payback</h3>
+                <p className="mt-1 text-xs leading-relaxed text-gray-500">
+                  A GreenDrive unit uses about 1 litre of distilled (DM) water per{" "}
+                  {GREENDRIVE_CONSUMABLES.hoursPerWaterLitre} engine hours, and its filter is replaced
+                  every {GREENDRIVE_CONSUMABLES.filterLifeYears} years. Both are taken off your saving.
+                </p>
+                <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                  <Field label="DM water" hint="per litre">
+                    <input
+                      type="number"
+                      min={0}
+                      inputMode="decimal"
+                      placeholder="Enter price"
+                      value={waterPrice}
+                      onChange={(e) => setWaterPrice(e.target.value)}
+                      className={fieldClass}
+                    />
+                  </Field>
+                  <Field label="Filter" hint="per vehicle">
+                    <input
+                      type="number"
+                      min={0}
+                      inputMode="decimal"
+                      placeholder="Enter cost"
+                      value={filterCost}
+                      onChange={(e) => setFilterCost(e.target.value)}
+                      className={fieldClass}
+                    />
+                  </Field>
+                  <Field label="Device cost" hint="per vehicle">
+                    <input
+                      type="number"
+                      min={0}
+                      inputMode="decimal"
+                      placeholder="Enter cost"
+                      value={systemPrice}
+                      onChange={(e) => setSystemPrice(e.target.value)}
+                      className={fieldClass}
+                    />
+                  </Field>
+                </div>
+                {!consumablesEntered && (
+                  <p className="mt-3 text-xs text-amber-700">
+                    Enter the DM water and filter prices in {currency} to include consumables in your estimate.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -291,18 +411,19 @@ export default function CalculatorClient() {
               <>
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Estimated annual saving with {PRODUCT_NAME[est.product]}*
+                    Estimated {est.consumables ? "net " : ""}annual saving with {PRODUCT_NAME[est.product]}*
                   </p>
                   <p className="mt-1 text-4xl font-bold tabular-nums text-[#1B6B3D]">
-                    Up to {money(est.saving, currency)}
+                    Up to {money(est.netSaving, currency)}
                   </p>
                   <p className="text-sm text-gray-500">
-                    at up to {est.pct}% fuel saving · {meta.label}
+                    at {est.consumables ? "" : "up to "}{est.pct}% {est.consumables ? "diesel" : "fuel"} saving{est.consumables ? ", after consumables" : ""} · {meta.label}
                   </p>
                 </div>
                 <CostBars est={est} currency={currency} />
                 <ResultCards est={est} currency={currency} unit={resultUnit} />
-                <ResultFooter product={est.product} />
+                <NetBreakdown est={est} currency={currency} />
+                <ResultFooter est={est} />
               </>
             ) : (
               <div className="py-6 text-center">

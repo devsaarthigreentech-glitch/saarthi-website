@@ -8,6 +8,7 @@ import {
   ASSET_PRODUCT,
   CURRENCY_SYMBOLS,
   EF,
+  GREENDRIVE_CONSUMABLES,
   PRODUCT_NAME,
   SAVING_CAP_PCT,
   type ProductLine,
@@ -22,11 +23,41 @@ export type Estimate = {
   saving: number;
   fuelSaved: number;
   co2AvoidedT: number;
+  /** Saving after consumables. Equals `saving` when there are none. */
+  netSaving: number;
+  consumables: Consumables | null;
+};
+
+export type Consumables = {
+  waterLitres: number;
+  /** Distilled water, per year. */
+  waterCost: number;
+  /** Filter replacement, spread per year. */
+  filterCost: number;
+  /** Months to recover the system price, or null if no price was entered. */
+  paybackMonths: number | null;
+  /** True when a system price was entered but consumables exceed the fuel saving. */
+  noPayback: boolean;
+};
+
+export type ConsumablesInput = {
+  units: number;
+  /** Engine running hours per year, per unit. */
+  engineHours: number;
+  waterPrice: number;
+  /** Cost of one filter replacement, per unit. */
+  filterCost: number;
+  /** Price of one system, per unit. 0 when not entered. */
+  systemPrice: number;
 };
 
 /**
- * Annual estimate at the product's "up to" figure. The percentage comes only
- * from SAVING_CAP_PCT, so no input can push a result above the cap.
+ * Annual estimate at the product's saving figure. The percentage comes only
+ * from SAVING_CAP_PCT, so no input can push a result above it.
+ *
+ * With `consumables`, follows the GreenDrive ROI sheet: distilled water is
+ * taken off the fuel saving, and payback is (system price + filter) divided by
+ * the monthly saving after water.
  */
 export function estimate(input: {
   asset: string;
@@ -34,6 +65,7 @@ export function estimate(input: {
   unit: string;
   annualQty: number;
   price: number;
+  consumables?: ConsumablesInput;
 }): Estimate | null {
   const product = ASSET_PRODUCT[input.asset];
   const factor = EF[input.fuel]?.[input.unit];
@@ -42,14 +74,40 @@ export function estimate(input: {
   const pct = SAVING_CAP_PCT[product];
   const annualCost = input.annualQty * input.price;
   const fuelSaved = (input.annualQty * pct) / 100;
+  const saving = (annualCost * pct) / 100;
+
+  let consumables: Consumables | null = null;
+  let netSaving = saving;
+  const c = input.consumables;
+  if (c) {
+    const waterLitres = (c.units * c.engineHours) / GREENDRIVE_CONSUMABLES.hoursPerWaterLitre;
+    const waterCost = waterLitres * c.waterPrice;
+    const filterCost = (c.units * c.filterCost) / GREENDRIVE_CONSUMABLES.filterLifeYears;
+    const monthlyAfterWater = (saving - waterCost) / 12;
+    const hasPrice = c.systemPrice > 0;
+    consumables = {
+      waterLitres,
+      waterCost,
+      filterCost,
+      paybackMonths:
+        hasPrice && monthlyAfterWater > 0
+          ? (c.units * (c.systemPrice + c.filterCost)) / monthlyAfterWater
+          : null,
+      noPayback: hasPrice && monthlyAfterWater <= 0,
+    };
+    netSaving = saving - waterCost - filterCost;
+  }
+
   return {
     product,
     pct,
     annualQty: input.annualQty,
     annualCost,
-    saving: (annualCost * pct) / 100,
+    saving,
     fuelSaved,
     co2AvoidedT: (fuelSaved * factor.co2) / 1000,
+    netSaving,
+    consumables,
   };
 }
 
@@ -213,17 +271,68 @@ export function ResultCards({
   );
 }
 
-export function ResultFooter({ product }: { product: ProductLine }) {
+/** The sheet's monthly view: diesel saving, less water, then filter and payback. */
+export function NetBreakdown({ est, currency }: { est: Estimate; currency: string }) {
+  const c = est.consumables;
+  if (!c) return null;
+  const rows = [
+    { label: "Diesel savings", value: money(est.saving / 12, currency) },
+    {
+      label: `Distilled water (${num(c.waterLitres / 12, 1)} litres)`,
+      value: `− ${money(c.waterCost / 12, currency)}`,
+    },
+  ];
+  return (
+    <div className="rounded-xl border border-gray-200 p-4 text-sm">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Per month</p>
+      <dl className="space-y-1.5">
+        {rows.map((r) => (
+          <div key={r.label} className="flex justify-between gap-4 text-gray-600">
+            <dt>{r.label}</dt>
+            <dd className="tabular-nums text-gray-900">{r.value}</dd>
+          </div>
+        ))}
+        <div className="flex justify-between gap-4 border-t border-gray-200 pt-2 font-bold text-gray-900">
+          <dt>Total savings per month*</dt>
+          <dd className="tabular-nums">{money((est.saving - c.waterCost) / 12, currency)}</dd>
+        </div>
+        <div className="flex justify-between gap-4 pt-1 text-gray-600">
+          <dt>Filter cost ({GREENDRIVE_CONSUMABLES.filterLifeYears} years)</dt>
+          <dd className="tabular-nums text-gray-900">
+            {money(c.filterCost * GREENDRIVE_CONSUMABLES.filterLifeYears, currency)}
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+function paybackLine(est: Estimate): string {
+  const c = est.consumables;
+  if (c?.noPayback) return "At these numbers, consumables cost more than the fuel saved.";
+  if (c?.paybackMonths != null) {
+    const months = Math.max(1, Math.round(c.paybackMonths));
+    return `Payback period: about ${months} month${months === 1 ? "" : "s"}, including water and filter.`;
+  }
+  return ROI_LINE[est.product];
+}
+
+export function ResultFooter({ est }: { est: Estimate }) {
+  const product = est.product;
   return (
     <div className="space-y-3">
       <div className="rounded-xl bg-[#1B6B3D]/5 p-4 text-sm leading-relaxed text-gray-700">
-        <p className="font-semibold text-gray-900">{ROI_LINE[product]}</p>
+        <p className="font-semibold text-gray-900">{paybackLine(est)}</p>
         <p className="mt-1">{EMISSIONS_LINE[product]}</p>
       </div>
       <SavingsDisclaimer />
       <p className="text-xs leading-relaxed text-gray-500">
-        Estimate at the {PRODUCT_NAME[product]} “up to” figure ({SAVING_CAP_PCT[product]}% fuel saving),
+        {est.consumables
+          ? `Estimate at ${SAVING_CAP_PCT[product]}% diesel saving,`
+          : `Estimate at the ${PRODUCT_NAME[product]} “up to” figure (${SAVING_CAP_PCT[product]}% fuel saving),`}{" "}
         from the numbers you enter and standard emission factors.
+        {est.consumables &&
+          ` Distilled water is counted at 1 litre per ${GREENDRIVE_CONSUMABLES.hoursPerWaterLitre} engine hours.`}
       </p>
       <div className="flex flex-wrap gap-3 pt-1">
         <Link

@@ -18,6 +18,7 @@ export type ProductLine = "greendrive" | "greenx" | "greenedge";
 
 export const ASSET_PRODUCT: Record<string, ProductLine> = {
   Truck:        "greendrive",
+  Truck12MT:    "greendrive",
   Earthmover:   "greendrive",
   Construction: "greendrive",
   DG:           "greenx",
@@ -32,10 +33,48 @@ export const PRODUCT_NAME: Record<ProductLine, string> = {
   greenedge:  "GreenEdge",
 };
 
+// ─── GreenDrive ROI sheet ─────────────────────────────────────────────────────
+/**
+ * Every figure here is taken from the GreenDrive ROI sheet. Prices are in INR
+ * and per vehicle; for any other currency the visitor enters their own.
+ */
+export const GREENDRIVE_SHEET = {
+  /** Diesel saving applied by the calculator. */
+  savingPct: 9,
+  /** Average speed used to turn km into engine running hours. */
+  speedKmph: 40,
+  /** Diesel price, INR per litre. */
+  dieselPriceInr: 104,
+} as const;
+
+export const GREENDRIVE_CONSUMABLES = {
+  /** Engine running hours per litre of distilled (DM) water. */
+  hoursPerWaterLitre: 12,
+  /** Distilled water price, INR per litre. */
+  waterPriceInr: 25,
+  /** Filter replacement cost, INR, once per filter life. */
+  filterCostInr: 2600,
+  filterLifeYears: 2,
+} as const;
+
+/** One column of the sheet: how the vehicle is run, and its device cost. */
+export type GreenDrivePreset =
+  | { mode: "km"; kmPerMonth: number; mileage: number; devicePriceInr: number }
+  | { mode: "hours"; hoursPerMonth: number; litresPerHour: number; devicePriceInr: number };
+
+export const GREENDRIVE_PRESETS: Record<string, GreenDrivePreset> = {
+  Truck:      { mode: "km", kmPerMonth: 2500, mileage: 2.5, devicePriceInr: 121000 },
+  Earthmover: { mode: "hours", hoursPerMonth: 450, litresPerHour: 5, devicePriceInr: 181000 },
+  Truck12MT:  { mode: "km", kmPerMonth: 2500, mileage: 7, devicePriceInr: 104000 },
+};
+
 // ─── Fuel-saving caps (the "up to" figures) ───────────────────────────────────
-/** The highest fuel-saving percentage the calculator may ever apply or show. */
+/**
+ * The fuel-saving percentage the calculator applies. GreenDrive uses the ROI
+ * sheet figure; the others use the product's "up to" figure.
+ */
 export const SAVING_CAP_PCT: Record<ProductLine, number> = {
-  greendrive: CLAIMS.greendrive.fuelSavingPct,
+  greendrive: GREENDRIVE_SHEET.savingPct,
   greenx:     CLAIMS.greenx.fuelSavingPct,
   greenedge:  CLAIMS.greenedge.fuelSavingPct,
 };
@@ -53,6 +92,7 @@ export function savingPctFor(asset: string): number | null {
 // ─── Asset → Allowed Fuels ────────────────────────────────────────────────────
 export const ASSET_FUELS: Record<string, string[]> = {
   Truck:        ["Diesel"],
+  Truck12MT:    ["Diesel"],
   Earthmover:   ["Diesel"],
   Construction: ["Diesel"],
   DG:           ["Diesel"],
@@ -116,8 +156,9 @@ export const EF: Record<string, Record<string, EFEntry>> = {
 const TECH_CHIP = "CHFA Technology";
 
 export const ASSET_META: Record<string, { label: string; sub: string; specs: string[] }> = {
-  Truck:        { label: "Truck / Commercial Vehicle",    sub: "GreenDrive — diesel vehicles",   specs: ["Diesel", TECH_CHIP, `${CLAIMS.greendrive.fuelSaving} fuel saving*`, CLAIMS.greendrive.install] },
-  Earthmover:   { label: "Earthmover / Mining Equipment", sub: "GreenDrive — diesel vehicles",   specs: ["Diesel", TECH_CHIP, `${CLAIMS.greendrive.fuelSaving} fuel saving*`, CLAIMS.greendrive.install] },
+  Truck:        { label: "Trailer",       sub: "GreenDrive — diesel vehicles", specs: ["Diesel", TECH_CHIP, `${GREENDRIVE_SHEET.savingPct}% diesel saving*`, CLAIMS.greendrive.install] },
+  Truck12MT:    { label: "12 MT truck",   sub: "GreenDrive — diesel vehicles", specs: ["Diesel", TECH_CHIP, `${GREENDRIVE_SHEET.savingPct}% diesel saving*`, CLAIMS.greendrive.install] },
+  Earthmover:   { label: "Loadall",       sub: "GreenDrive — diesel vehicles", specs: ["Diesel", TECH_CHIP, `${GREENDRIVE_SHEET.savingPct}% diesel saving*`, CLAIMS.greendrive.install] },
   Construction: { label: "Construction Equipment",        sub: "GreenDrive — diesel vehicles",   specs: ["Diesel", TECH_CHIP, `${CLAIMS.greendrive.fuelSaving} fuel saving*`, CLAIMS.greendrive.install] },
   DG:           { label: "DG Set / Diesel Generator",     sub: "GreenX — diesel generator sets", specs: ["Diesel", TECH_CHIP, `${CLAIMS.greenx.fuelSaving} fuel saving*`, "Sized per DG capacity"] },
   Boiler:       { label: "Industrial Boiler",             sub: "GreenEdge — burners and furnaces", specs: ["Gas / Oil / Coal / Biomass", TECH_CHIP, `${CLAIMS.greenedge.fuelSaving} fuel saving*`] },
@@ -130,9 +171,9 @@ export const ASSET_GROUPS = [
   {
     label: "Engines — GreenDrive (road)",
     options: [
-      { value: "Truck",        label: "Truck / Commercial Vehicle" },
-      { value: "Earthmover",   label: "Earthmover / Mining Equipment" },
-      { value: "Construction", label: "Construction Equipment" },
+      { value: "Truck",      label: "Trailer" },
+      { value: "Earthmover", label: "Loadall" },
+      { value: "Truck12MT",  label: "12 MT truck" },
     ],
   },
   {
@@ -319,3 +360,6 @@ export const ASSET_SVGS: Record<string, string> = {
   <rect x="230" y="68" width="8" height="16" rx="3" fill="#6c757d"/>
 </svg>`,
 };
+
+// The 12 MT truck shares the truck drawing.
+ASSET_SVGS.Truck12MT = ASSET_SVGS.Truck;
