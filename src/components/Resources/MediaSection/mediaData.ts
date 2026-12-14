@@ -15,6 +15,15 @@ export type MediaItem = {
 
 const mediaData: MediaItem[] = [
   {
+    id: 16,
+    title: "Featured in The Times of India Ecopreneur: Alok Kumar's green technology helps industry cut fuel costs and carbon emissions",
+    date: "July 21, 2026",
+    excerpt:
+      "SGT HydroEdge is featured in The Times of India Ecopreneur's Eco Heroes series. The story covers how founder Alok Kumar is making industrial decarbonisation practical today, helping businesses reduce fuel use and emissions without replacing the engines, generator sets and burners they already run.",
+    image: "/images/team/alok-kumar.png",
+    link: "https://ecopreneur.timesofindia.com/stories/eco-heroes/alok-kumars-green-technology-helps-industry-cut-fuel-costs-and-carbon-emissions/articleshow/132531890.cms",
+  },
+  {
     id: 15,
     title: "How Green Hydrogen Can Reduce Emissions from DG Sets: A Practical Roadmap for India",
     date: "February 3, 2026",
