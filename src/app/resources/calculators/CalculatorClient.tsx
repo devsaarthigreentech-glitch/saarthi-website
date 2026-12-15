@@ -401,7 +401,8 @@ export default function CalculatorClient() {
                 </p>
                 <p className="mt-3 rounded-lg bg-[#1B6B3D]/5 px-3 py-2 text-xs leading-relaxed text-gray-700">
                   <strong>Consumables are covered under warranty for the first year.</strong> From year 2
-                  onwards they are charged additionally, at the rates below.
+                  onwards, they are chargeable to the customer at the rates prevailing at the time. The
+                  rates below are indicative.
                 </p>
                 <div className="mt-4 grid gap-4 sm:grid-cols-3">
                   <MoneyField label="DM water rate" currency={currency} per="per litre" value={waterPrice} onChange={setWaterPrice} />

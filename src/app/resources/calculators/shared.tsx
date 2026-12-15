@@ -339,8 +339,8 @@ export function NetBreakdown({ est, currency }: { est: Estimate; currency: strin
         </tbody>
       </table>
       <p className="mt-3 text-xs leading-relaxed text-gray-500">
-        DM water and filter are covered under warranty for the first year and charged additionally
-        from year 2 onwards. The filter cost is spread over {GREENDRIVE_CONSUMABLES.filterLifeYears} years.
+        DM water and filter are covered under warranty for the first year. From year 2 onwards, they
+        are chargeable to the customer at the rates prevailing at the time. The filter cost is spread over {GREENDRIVE_CONSUMABLES.filterLifeYears} years.
       </p>
     </div>
   );
