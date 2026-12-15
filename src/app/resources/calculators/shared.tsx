@@ -23,21 +23,18 @@ export type Estimate = {
   saving: number;
   fuelSaved: number;
   co2AvoidedT: number;
-  /** Saving after consumables. Equals `saving` when there are none. */
+  /** Yearly saving once every charge applies. Equals `saving` when there are none. */
   netSaving: number;
   consumables: Consumables | null;
 };
 
+/** Yearly running costs, for all vehicles. */
 export type Consumables = {
   waterLitres: number;
-  /** Distilled water, per year. */
   waterCost: number;
   /** Filter replacement, spread per year. */
   filterCost: number;
-  /** Months to recover the system price, or null if no price was entered. */
-  paybackMonths: number | null;
-  /** True when a system price was entered but consumables exceed the fuel saving. */
-  noPayback: boolean;
+  simCost: number;
 };
 
 export type ConsumablesInput = {
@@ -47,17 +44,21 @@ export type ConsumablesInput = {
   waterPrice: number;
   /** Cost of one filter replacement, per unit. */
   filterCost: number;
-  /** Price of one system, per unit. 0 when not entered. */
-  systemPrice: number;
+  /** SIM / connectivity charge per year, per unit. */
+  simCost: number;
 };
+
+/** Payback as worked out by the server, which alone knows the device price. */
+export type Payback =
+  | { status: "none" | "loading" | "long" }
+  | { status: "ok"; months: number };
 
 /**
  * Annual estimate at the product's saving figure. The percentage comes only
  * from SAVING_CAP_PCT, so no input can push a result above it.
  *
- * With `consumables`, follows the GreenDrive ROI sheet: distilled water is
- * taken off the fuel saving, and payback is (system price + filter) divided by
- * the monthly saving after water.
+ * With `consumables`, `netSaving` is after DM water, filter and SIM: the yearly
+ * figure from year 2, once water and filter are no longer under warranty.
  */
 export function estimate(input: {
   asset: string;
@@ -83,19 +84,9 @@ export function estimate(input: {
     const waterLitres = (c.units * c.engineHours) / GREENDRIVE_CONSUMABLES.hoursPerWaterLitre;
     const waterCost = waterLitres * c.waterPrice;
     const filterCost = (c.units * c.filterCost) / GREENDRIVE_CONSUMABLES.filterLifeYears;
-    const monthlyAfterWater = (saving - waterCost) / 12;
-    const hasPrice = c.systemPrice > 0;
-    consumables = {
-      waterLitres,
-      waterCost,
-      filterCost,
-      paybackMonths:
-        hasPrice && monthlyAfterWater > 0
-          ? (c.units * (c.systemPrice + c.filterCost)) / monthlyAfterWater
-          : null,
-      noPayback: hasPrice && monthlyAfterWater <= 0,
-    };
-    netSaving = saving - waterCost - filterCost;
+    const simCost = c.units * c.simCost;
+    consumables = { waterLitres, waterCost, filterCost, simCost };
+    netSaving = saving - waterCost - filterCost - simCost;
   }
 
   return {
@@ -162,6 +153,45 @@ export function Field({
       </span>
       {children}
     </label>
+  );
+}
+
+/** Amount box that spells out the currency and what the amount is per. */
+export function MoneyField({
+  label,
+  currency,
+  per,
+  note,
+  value,
+  onChange,
+}: {
+  label: string;
+  currency: string;
+  per: string;
+  note?: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div>
+      <Field label={label}>
+        <span className="flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 text-sm transition focus-within:border-[#1B6B3D] focus-within:ring-2 focus-within:ring-[#1B6B3D]/20">
+          <span className="font-semibold text-gray-700">{(CURRENCY_SYMBOLS[currency] ?? currency).trim()}</span>
+          <input
+            type="number"
+            min={0}
+            step="any"
+            inputMode="decimal"
+            placeholder="0"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className="w-full min-w-0 bg-transparent py-2.5 text-gray-900 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          />
+          <span className="shrink-0 text-xs text-gray-500">{per}</span>
+        </span>
+      </Field>
+      {note && <p className="mt-1.5 text-xs text-gray-500">{note}</p>}
+    </div>
   );
 }
 
@@ -271,58 +301,65 @@ export function ResultCards({
   );
 }
 
-/** The sheet's monthly view: diesel saving, less water, then filter and payback. */
+/** Monthly saving in year 1 (water and filter under warranty) and from year 2. */
 export function NetBreakdown({ est, currency }: { est: Estimate; currency: string }) {
   const c = est.consumables;
   if (!c) return null;
+  const perMonth = (v: number) => money(v / 12, currency);
+  const less = (v: number) => `− ${perMonth(v)}`;
   const rows = [
-    { label: "Diesel savings", value: money(est.saving / 12, currency) },
-    {
-      label: `Distilled water (${num(c.waterLitres / 12, 1)} litres)`,
-      value: `− ${money(c.waterCost / 12, currency)}`,
-    },
+    { label: "Diesel savings", first: perMonth(est.saving), later: perMonth(est.saving) },
+    { label: "SIM / connectivity", first: less(c.simCost), later: less(c.simCost) },
+    { label: `DM water (${num(c.waterLitres / 12, 1)} litres)`, first: "Covered", later: less(c.waterCost) },
+    { label: "Filter", first: "Covered", later: less(c.filterCost) },
   ];
   return (
     <div className="rounded-xl border border-gray-200 p-4 text-sm">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Per month</p>
-      <dl className="space-y-1.5">
-        {rows.map((r) => (
-          <div key={r.label} className="flex justify-between gap-4 text-gray-600">
-            <dt>{r.label}</dt>
-            <dd className="tabular-nums text-gray-900">{r.value}</dd>
-          </div>
-        ))}
-        <div className="flex justify-between gap-4 border-t border-gray-200 pt-2 font-bold text-gray-900">
-          <dt>Total savings per month*</dt>
-          <dd className="tabular-nums">{money((est.saving - c.waterCost) / 12, currency)}</dd>
-        </div>
-        <div className="flex justify-between gap-4 pt-1 text-gray-600">
-          <dt>Filter cost ({GREENDRIVE_CONSUMABLES.filterLifeYears} years)</dt>
-          <dd className="tabular-nums text-gray-900">
-            {money(c.filterCost * GREENDRIVE_CONSUMABLES.filterLifeYears, currency)}
-          </dd>
-        </div>
-      </dl>
+      <table className="w-full">
+        <thead>
+          <tr className="text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <th scope="col" className="pb-2 text-left">Per month</th>
+            <th scope="col" className="pb-2 pl-3">Year 1</th>
+            <th scope="col" className="pb-2 pl-3">From year 2</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label} className="text-right tabular-nums text-gray-900">
+              <th scope="row" className="py-1 text-left font-normal text-gray-600">{r.label}</th>
+              <td className={`whitespace-nowrap py-1 pl-3 ${r.first === "Covered" ? "text-[#1B6B3D]" : ""}`}>{r.first}</td>
+              <td className="whitespace-nowrap py-1 pl-3">{r.later}</td>
+            </tr>
+          ))}
+          <tr className="border-t border-gray-200 text-right font-bold tabular-nums text-gray-900">
+            <th scope="row" className="pt-2 text-left">Net saving*</th>
+            <td className="whitespace-nowrap pl-3 pt-2">{perMonth(est.saving - c.simCost)}</td>
+            <td className="whitespace-nowrap pl-3 pt-2">{perMonth(est.netSaving)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="mt-3 text-xs leading-relaxed text-gray-500">
+        DM water and filter are covered under warranty for the first year and charged additionally
+        from year 2 onwards. The filter cost is spread over {GREENDRIVE_CONSUMABLES.filterLifeYears} years.
+      </p>
     </div>
   );
 }
 
-function paybackLine(est: Estimate): string {
-  const c = est.consumables;
-  if (c?.noPayback) return "At these numbers, consumables cost more than the fuel saved.";
-  if (c?.paybackMonths != null) {
-    const months = Math.max(1, Math.round(c.paybackMonths));
-    return `Payback period: about ${months} month${months === 1 ? "" : "s"}, including water and filter.`;
-  }
-  return ROI_LINE[est.product];
+function paybackLine(product: ProductLine, payback: Payback): string {
+  if (payback.status === "loading") return "Working out your payback period…";
+  if (payback.status === "long") return "Payback period: more than 5 years at these numbers.";
+  if (payback.status === "ok")
+    return `Payback period: about ${payback.months} month${payback.months === 1 ? "" : "s"}, after consumables and SIM charges.`;
+  return ROI_LINE[product];
 }
 
-export function ResultFooter({ est }: { est: Estimate }) {
+export function ResultFooter({ est, payback }: { est: Estimate; payback: Payback }) {
   const product = est.product;
   return (
     <div className="space-y-3">
       <div className="rounded-xl bg-[#1B6B3D]/5 p-4 text-sm leading-relaxed text-gray-700">
-        <p className="font-semibold text-gray-900">{paybackLine(est)}</p>
+        <p className="font-semibold text-gray-900">{paybackLine(product, payback)}</p>
         <p className="mt-1">{EMISSIONS_LINE[product]}</p>
       </div>
       <SavingsDisclaimer />

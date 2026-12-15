@@ -35,8 +35,9 @@ export const PRODUCT_NAME: Record<ProductLine, string> = {
 
 // ─── GreenDrive ROI sheet ─────────────────────────────────────────────────────
 /**
- * Every figure here is taken from the GreenDrive ROI sheet. Prices are in INR
- * and per vehicle; for any other currency the visitor enters their own.
+ * Figures from the GreenDrive ROI sheet. Prices are in INR and per vehicle; for
+ * any other currency the visitor enters their own. This file reaches the
+ * browser, so device prices must not be added here (see /api/greendrive-payback).
  */
 export const GREENDRIVE_SHEET = {
   /** Diesel saving applied by the calculator. */
@@ -55,17 +56,21 @@ export const GREENDRIVE_CONSUMABLES = {
   /** Filter replacement cost, INR, once per filter life. */
   filterCostInr: 2600,
   filterLifeYears: 2,
+  /** SIM / connectivity charge, INR per year. Charged from year 1. */
+  simPerYearInr: 500,
+  /** Water and filter are covered under warranty for this long, then charged. */
+  warrantyYears: 1,
 } as const;
 
-/** One column of the sheet: how the vehicle is run, and its device cost. */
+/** One column of the sheet: how the vehicle is run. Device prices stay on the server. */
 export type GreenDrivePreset =
-  | { mode: "km"; kmPerMonth: number; mileage: number; devicePriceInr: number }
-  | { mode: "hours"; hoursPerMonth: number; litresPerHour: number; devicePriceInr: number };
+  | { mode: "km"; kmPerMonth: number; mileage: number }
+  | { mode: "hours"; hoursPerMonth: number; litresPerHour: number };
 
 export const GREENDRIVE_PRESETS: Record<string, GreenDrivePreset> = {
-  Truck:      { mode: "km", kmPerMonth: 2500, mileage: 2.5, devicePriceInr: 121000 },
-  Earthmover: { mode: "hours", hoursPerMonth: 450, litresPerHour: 5, devicePriceInr: 181000 },
-  Truck12MT:  { mode: "km", kmPerMonth: 2500, mileage: 7, devicePriceInr: 104000 },
+  Truck:      { mode: "km", kmPerMonth: 2500, mileage: 2.5 },
+  Earthmover: { mode: "hours", hoursPerMonth: 450, litresPerHour: 5 },
+  Truck12MT:  { mode: "km", kmPerMonth: 2500, mileage: 7 },
 };
 
 // ─── Fuel-saving caps (the "up to" figures) ───────────────────────────────────
