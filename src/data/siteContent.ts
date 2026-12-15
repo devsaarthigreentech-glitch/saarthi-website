@@ -283,21 +283,25 @@ export const PLATFORM_LAYERS = [
 // ─── Credentials (use exactly these; add nothing else) ──────────────────────
 export const CREDENTIALS = [
   {
+    title: "Winner — Decarbonisation Challenge, RAK Energy Innovation Competition 2026",
+    detail: "AED 100,000 award and grant at RAK Energy Summit, UAE — chosen from 155 entries across 23 countries",
+  },
+  {
+    title: "Winner — Sustainability Open Innovation Challenge Singapore (SOIC), 7th Edition (2026)",
+    detail: "",
+  },
+  {
+    title: "Winner — CII Ascent Cleantech Innovation Challenge 2026",
+    detail: "CII Ascent Grant 2026 — GreenX and GreenEdge field-validated at customer sites",
+  },
+  { title: "Winner — Energy Leap Award and Grant 2025, with Xynteo", detail: "" },
+  { title: "Green Impact Award — Surakshit Awards 2025", detail: "" },
+  { title: "Featured — The Times of India Ecopreneur, Eco Heroes (2026)", detail: "" },
+  {
     title: "Patented technology",
     detail: `Patent No. ${TECHNOLOGY.patentNo}, “${TECHNOLOGY.patentTitle}”`,
   },
   { title: "ISO 9001:2015 certified", detail: "Quality management system" },
-  {
-    title: "Selected for the CII Ascent Grant 2026",
-    detail: "GreenX and GreenEdge field-validated at customer sites",
-  },
-  {
-    title: "Winner — Decarbonisation Challenge, RAK Energy Innovation Competition 2026",
-    detail: "AED 100,000 award at RAK Energy Summit, UAE — chosen from 155 entries across 23 countries",
-  },
-  { title: "Featured — The Times of India Ecopreneur, Eco Heroes (2026)", detail: "" },
-  { title: "Winner — LEAP Energy Award", detail: "" },
-  { title: "Green Impact Award — Surakshit Awards 2025", detail: "" },
   {
     title: "Peer-reviewed research",
     detail: "Two papers published with ARAI in ARAI's journal",

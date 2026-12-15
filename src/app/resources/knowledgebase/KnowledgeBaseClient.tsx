@@ -840,7 +840,7 @@ const PAGE_HTML = `<!-- HERO -->
               <li><strong>Peer-reviewed research</strong> — two papers published with ARAI in ARAI's journal, and R&amp;D testing with ARAI.</li>
               <li><strong>Tested for over three years on real engines</strong>, and validated across multiple customer sites — fleets, DG sets, boilers, furnaces.</li>
               <li><strong>1,000,000+ km</strong> driven with GreenDrive.</li>
-              <li><strong>Selected for the CII Ascent Grant 2026</strong> — GreenX and GreenEdge field-validated at customer sites.</li>
+              <li><strong>Winner of the CII Ascent Cleantech Innovation Challenge 2026</strong> — GreenX and GreenEdge field-validated at customer sites under the CII Ascent Grant 2026.</li>
               <li><strong>ISO 9001:2015 certified.</strong></li>
               </ul>
               <p>The patent documents and both research papers are on the <a href="${ROUTES.downloads}">Downloads</a> page.</p>
@@ -1250,13 +1250,14 @@ const PAGE_HTML = `<!-- HERO -->
           <div class="acc-body">
             <div class="acc-inner">
               <ul>
+              <li>Winner — Decarbonisation Challenge, RAK Energy Innovation Competition 2026 (AED 100,000 award and grant, RAK Energy Summit, UAE — 155 entries from 23 countries)</li>
+              <li>Winner — Sustainability Open Innovation Challenge Singapore (SOIC), 7th Edition (2026)</li>
+              <li>Winner — CII Ascent Cleantech Innovation Challenge 2026</li>
+              <li>Winner — Energy Leap Award and Grant 2025, with Xynteo</li>
+              <li>Green Impact Award — Surakshit Awards 2025</li>
+              <li>Featured — The Times of India Ecopreneur, Eco Heroes (2026)</li>
               <li>Patented technology — Patent No. ${TECHNOLOGY.patentNo}</li>
               <li>ISO 9001:2015 certified</li>
-              <li>Selected for the CII Ascent Grant 2026</li>
-              <li>Winner — Decarbonisation Challenge, RAK Energy Innovation Competition 2026 (AED 100,000, RAK Energy Summit, UAE — 155 entries from 23 countries)</li>
-              <li>Featured — The Times of India Ecopreneur, Eco Heroes (2026)</li>
-              <li>Winner — LEAP Energy Award</li>
-              <li>Green Impact Award — Surakshit Awards 2025</li>
               <li>Peer-reviewed research — two papers published with ARAI in ARAI's journal</li>
               <li>Tested for over three years on real engines</li>
               <li>1,000,000+ km driven with GreenDrive</li>

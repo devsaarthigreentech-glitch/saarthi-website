@@ -171,7 +171,7 @@ const galleryData: GalleryEvent[] = [
   },
   {
     id: "event-2",
-    title: "Winner — LEAP Energy Award",
+    title: "Winner — Energy Leap Award and Grant 2025, with Xynteo",
     date: "September 03, 2025",
     excerpt:
       "SGT HydroEdge was honoured with the Energy Leap Award at the GH2 India Conference 2025 in New Delhi. The conference was also an opportunity to engage with industry leaders, policymakers and investors on accelerating the clean energy transition.",

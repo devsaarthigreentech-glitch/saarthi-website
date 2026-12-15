@@ -424,7 +424,7 @@ const GreenEdgePage = () => {
           <div className="text-center mb-12">
             <div className="inline-flex items-center px-4 py-2 bg-green-100 rounded-full text-green-800 text-sm font-bold mb-6">
               <CheckCircle className="w-4 h-4 mr-2" />
-              Selected for the CII Ascent Grant 2026
+              Winner — CII Ascent Cleantech Innovation Challenge 2026
             </div>
             <h2 className="text-4xl font-bold text-gray-900 mb-4">
               Measured at working plants
@@ -464,8 +464,8 @@ const GreenEdgePage = () => {
                   className="h-12 w-20 shrink-0 object-contain"
                 />
                 <p className="text-sm text-gray-700 leading-relaxed">
-                  <strong>Selected for the CII Ascent Grant 2026.</strong> GreenEdge is
-                  field-validated at customer sites under the grant.
+                  <strong>Winner of the CII Ascent Cleantech Innovation Challenge 2026.</strong> GreenEdge is
+                  field-validated at customer sites under the CII Ascent Grant 2026.
                 </p>
               </div>
             </div>
